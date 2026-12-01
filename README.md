@@ -325,3 +325,7 @@ branch cylinders extend outside the original sphere). Apply that factor to
 culling, NOT to instance scale or tree placement, which must remain exactly
 the same at every LOD. Source-card UVs/materials are retained by Lorax but are
 not yet baked into cluster impostors.
+
+### Terrain execution
+
+Regional terrain source data, chart quantization and refinement bounds live here. GPU field evaluation, mesh contacts, rigid-body physics and their diagnostic binaries live in [Yarugc](https://github.com/codeandsolder/yarugc-rs).
