@@ -304,7 +304,9 @@ mod tests {
             atlas
                 .image
                 .rgba()
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .any(|pixel| pixel[3] != 0)
         }));
         assert!(bank.bake_variant_atlases(&source, &canopy, 4, 2).is_err());

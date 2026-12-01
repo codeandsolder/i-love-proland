@@ -299,8 +299,8 @@ mod tests {
             .iter()
             .map(|&triangle| mesh_area(triangle))
             .sum::<f64>();
-        assert!((total - 250.0_f64.powi(2)).abs() < 1e-7);
-        assert!(!river.is_empty());
+        assert!((total - 62_500.0).abs() < 1e-7);
+        assert_ne!(river, &[] as &[[u32; 3]]);
         let land_set: HashSet<_> = land.iter().copied().collect();
         for triangle in river {
             assert!(land_set.contains(triangle));
@@ -359,7 +359,7 @@ mod tests {
             seam.dedup();
             seam
         };
-        assert!(!boundary(&left).is_empty());
+        assert_ne!(boundary(&left), [] as [[u64; 3]; 0]);
         assert_eq!(boundary(&left), boundary(&right));
         assert_partition(&region, &left)?;
         assert_partition(&region, &right)?;

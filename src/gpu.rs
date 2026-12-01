@@ -1583,7 +1583,7 @@ mod tests {
                 VisualLod::Mesh(expected)
             );
             let triple_zoom = GpuView::unculled(1620.0, 8.0, 0.2).unwrap();
-            if radius == 4.0 {
+            if expected == 1 {
                 assert_eq!(
                     classify_cpu(&object, triple_zoom, &lods),
                     VisualLod::Mesh(0)
