@@ -25,7 +25,7 @@ jobs:
     name: Proland strict merge gate
     needs: [strict-rust]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@e729629bbe50587a859aecc7da8d606878490e88 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@9a5b41e92d85ff62adafb87af52660dcf26abddf # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
