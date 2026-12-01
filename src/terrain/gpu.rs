@@ -122,7 +122,7 @@ fn compact_index(buckets: &[Vec<usize>]) -> io::Result<Vec<u32>> {
 
 impl Source {
     fn new(device: &wgpu::Device, region: &Region, config: Config) -> io::Result<Self> {
-        let cells: Vec<_> = region.gpu_controls().collect();
+        let cells: Vec<_> = region.control_words().collect();
         #[expect(
             clippy::cast_possible_truncation,
             reason = "validated regional metric coordinates and heights fit f32 GPU storage"
@@ -139,7 +139,7 @@ impl Source {
         if reaches.is_empty() {
             reaches.push(bytemuck::Zeroable::zeroed());
         }
-        let (_, buckets) = region.gpu_channels().gpu_buckets();
+        let (_, buckets) = region.channel_bins();
         let bins = compact_index(buckets)?;
         Ok(Self {
             controls: storage(
@@ -219,8 +219,7 @@ impl TerrainGpu {
         let config = Config {
             extent_ticks: ticks.floor() as u32,
             control_side: u32::from(chart.cells) + 1,
-            bin_side: u32::try_from(region.gpu_channels().gpu_buckets().0)
-                .map_err(io::Error::other)?,
+            bin_side: u32::try_from(region.channel_bins().0).map_err(io::Error::other)?,
             grid_side: u32::from(side),
             spacing_m: chart.spacing_m as f32,
             padding: [0; 3],
