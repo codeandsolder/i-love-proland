@@ -300,7 +300,7 @@ mod tests {
             .map(|&triangle| mesh_area(triangle))
             .sum::<f64>();
         assert!((total - 62_500.0).abs() < 1e-7);
-        assert_ne!(river, []);
+        assert_ne!(river, &[] as &[[u32; 3]]);
         let land_set: HashSet<_> = land.iter().copied().collect();
         for triangle in river {
             assert!(land_set.contains(triangle));
