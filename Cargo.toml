@@ -11,7 +11,7 @@ keywords = ["procedural", "scatter", "terrain", "planet", "deterministic"]
 categories = ["game-development", "graphics", "algorithms"]
 
 [dependencies]
-lorax-rs = { git = "https://github.com/codeandsolder/lorax-rs", rev = "a0422954ed9fef58dcfa9eff3ba2aa4780053e94" }
+lorax-rs = { git = "https://github.com/codeandsolder/lorax-rs", rev = "bc90953a8869c7b7fe8cadfc449e350275f22077" }
 bytemuck = { version = "1.23", features = ["derive"], optional = true }
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "vulkan", "parking_lot"], optional = true }
 
