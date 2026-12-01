@@ -60,7 +60,7 @@ impl PinnedGrid {
             || request.slot != 0
             || request.spacing_ticks == 0
             || usize::try_from(side.pow(2)).map_err(io::Error::other)? != samples.len()
-            || !chart.valid()
+            || !chart.is_valid()
         {
             return Err(invalid("invalid pinned terrain dimensions"));
         }

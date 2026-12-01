@@ -11,7 +11,9 @@ pub mod gpu;
 
 // The GPU is the sole procedural geometric refinement evaluator.
 // Shared coefficients also define the CPU broad-phase envelope.
-const REFINEMENT_AMPLITUDES: [f64; 4] = [7.0, 3.0, 0.65, 0.4];
+/// Canonical amplitudes of the four procedural relief terms.
+/// Shared by the regional field evaluator and conservative CPU bounds.
+pub const REFINEMENT_AMPLITUDES: [f64; 4] = [7.0, 3.0, 0.65, 0.4];
 #[expect(
     clippy::suboptimal_flops,
     reason = "constant arithmetic; fused operations are unnecessary for an outward-rounded compile-time bound"

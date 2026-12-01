@@ -40,7 +40,9 @@ impl RegionChart {
     pub fn extent(self) -> f64 {
         self.spacing_m * f64::from(self.cells)
     }
-    pub(super) fn valid(self) -> bool {
+    /// Whether this chart satisfies the finite, metric regional field constraints.
+    #[must_use = "Reject invalid chart geometry before allocating a field"]
+    pub fn is_valid(self) -> bool {
         let extent = self.extent();
         self.radius_m.is_finite()
             && self.radius_m > 0.0
@@ -191,7 +193,7 @@ impl Region {
         cells: Vec<RegionCell>,
         reaches: Vec<Reach>,
     ) -> io::Result<Self> {
-        if !chart.valid() || cells.len() != (usize::from(chart.cells) + 1).pow(2) {
+        if !chart.is_valid() || cells.len() != (usize::from(chart.cells) + 1).pow(2) {
             return Err(invalid());
         }
         let max_elevation = cells
@@ -436,8 +438,11 @@ impl Region {
         width.is_finite().then_some(width)
     }
 
-    #[cfg(feature = "gpu")]
-    pub(super) fn gpu_controls(&self) -> impl Iterator<Item = [u32; 2]> + '_ {
+    /// Exact packed control lattice in row-major chart order, independently of
+    /// the evaluator's execution backend. Word zero stores signed quarter-metre
+    /// bed and lake heights in its low/high halves (`i16::MIN` means no lake);
+    /// word one stores linear RGBA8 with alpha 255, least-significant byte first.
+    pub fn control_words(&self) -> impl ExactSizeIterator<Item = [u32; 2]> + '_ {
         self.cells.iter().map(|cell| {
             let height = u32::from(u16::from_le_bytes(cell.height.to_le_bytes()));
             let lake = u32::from(u16::from_le_bytes(cell.lake.to_le_bytes()));
@@ -448,9 +453,12 @@ impl Region {
         })
     }
 
-    #[cfg(feature = "gpu")]
-    pub(super) const fn gpu_channels(&self) -> &ChannelField {
-        &self.channels
+    /// Borrow the canonical square channel bin index. The first element is
+    /// its side length; bins are row-major and contain indices into `reaches()`.
+    /// No new spatial index or per-consumer copy is constructed.
+    #[must_use = "Reuse the field's channel index"]
+    pub fn channel_bins(&self) -> (usize, &[Vec<usize>]) {
+        self.channels.bins()
     }
 
     /// Little-endian, versioned format. No machine-dependent struct layout.
@@ -507,7 +515,7 @@ impl Region {
         };
         let count =
             usize::try_from(u32::from_le_bytes(read_array(&mut input)?)).map_err(|_| invalid())?;
-        if !chart.valid() || count > 1_000_000 {
+        if !chart.is_valid() || count > 1_000_000 {
             return Err(invalid());
         }
         let n = (usize::from(chart.cells) + 1).pow(2);
@@ -622,6 +630,65 @@ mod tests {
             assert!(region.channel_width_in_cap(wet.map(|v| -v), 0.01).is_none());
             assert!(region.channel_width_in_cap([0.0; 3], 1.0).is_none());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn external_evaluator_source_preserves_quantized_lattice_and_channel_index() -> io::Result<()> {
+        let chart = RegionChart {
+            radius_m: 600_000.0,
+            latitude_rad: 0.0,
+            longitude_rad: 0.0,
+            spacing_m: 250.0,
+            cells: 2,
+        };
+        let dry = RegionCell::new(-1.25, None, [0.0, 0.5, 1.0])?;
+        let wet = RegionCell::new(1.0, Some(2.0), [1.0, 0.0, 0.0])?;
+        let mut cells = vec![dry; 9];
+        cells[1] = wet;
+        let section = |x| Section {
+            xy: [x, 250.0],
+            stage: 1.0,
+            width: 40.0,
+            bend: 0.0,
+        };
+        let region = Region::new(
+            chart,
+            cells,
+            vec![Reach {
+                a: section(100.0),
+                b: section(400.0),
+                valley: 1.0,
+            }],
+        )?;
+        assert!(chart.is_valid(), "constructed chart must be valid");
+        assert!(
+            !RegionChart {
+                radius_m: 0.0,
+                ..chart
+            }
+            .is_valid(),
+            "zero-radius chart accepted"
+        );
+        assert_eq!(region.control_words().len(), 9);
+        let packed = region.control_words().collect::<Vec<_>>();
+        assert_eq!(packed[0], [0x8000_fffb, 0xffff_8000]);
+        assert_eq!(packed[1], [0x0008_0004, 0xff00_00ff]);
+        let (side, bins) = region.channel_bins();
+        assert_eq!(bins.len(), side * side);
+        assert!(
+            bins.iter().any(|bin| bin.contains(&0)),
+            "reach missing from channel bins"
+        );
+        assert!(
+            bins.iter().flatten().all(|&id| id < region.reaches().len()),
+            "invalid reach index"
+        );
+        let mut bytes = Vec::new();
+        region.write(&mut bytes)?;
+        let decoded = Region::read(&bytes)?;
+        assert_eq!(packed, decoded.control_words().collect::<Vec<_>>());
+        assert_eq!(region.channel_bins(), decoded.channel_bins());
         Ok(())
     }
 
