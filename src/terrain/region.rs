@@ -440,7 +440,7 @@ impl Region {
 
     /// Exact packed control lattice in row-major chart order, independently of
     /// the evaluator's execution backend. Word zero stores signed quarter-metre
-    /// bed and lake heights in its low/high halves (i16::MIN means no lake);
+    /// bed and lake heights in its low/high halves (`i16::MIN` means no lake);
     /// word one stores linear RGBA8 with alpha 255, least-significant byte first.
     pub fn control_words(&self) -> impl ExactSizeIterator<Item = [u32; 2]> + '_ {
         self.cells.iter().map(|cell| {
@@ -454,7 +454,7 @@ impl Region {
     }
 
     /// Borrow the canonical square channel bin index. The first element is
-    /// its side length; bins are row-major and contain indices into reaches().
+    /// its side length; bins are row-major and contain indices into `reaches()`.
     /// No new spatial index or per-consumer copy is constructed.
     #[must_use = "Reuse the field's channel index"]
     pub fn channel_bins(&self) -> (usize, &[Vec<usize>]) {
