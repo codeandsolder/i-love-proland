@@ -1,6 +1,6 @@
 //! A versioned, finite body-fixed region. Compact regional geography plus
 //! an analytic local channel field; immutable and safe to query concurrently.
-use super::{ChannelField, Reach, Section, Weathered};
+use super::{ChannelField, Reach, Section, TERRAIN_TICKS_PER_METRE, Weathered};
 use std::{
     f64::consts::{PI, TAU},
     io::{self, Cursor, Read, Write},
@@ -36,6 +36,28 @@ pub struct RegionChart {
 }
 
 impl RegionChart {
+    /// Project a body-fixed direction onto the canonical 1/16 metre lattice.
+    ///
+    /// Rejects points outside the chart. The last partial lattice interval
+    /// (if any) is rounded inward, never beyond the region's control bounds.
+    #[must_use = "Use identical addresses for shared spherical tile vertices"]
+    pub fn project_ticks(self, direction: [f64; 3]) -> Option<[u32; 2]> {
+        let point = self.project(direction)?;
+        let extent = (self.extent() * TERRAIN_TICKS_PER_METRE).floor();
+        if !(16.0..=4_000_000.0).contains(&extent) {
+            return None;
+        }
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "rounded coordinates fit the validated regional extent"
+        )]
+        #[expect(
+            clippy::cast_sign_loss,
+            reason = "the projected chart coordinates are nonnegative"
+        )]
+        Some(point.map(|v| (v * TERRAIN_TICKS_PER_METRE).round().min(extent) as u32))
+    }
+
     #[must_use = "Use the chart extent for addressing"]
     pub fn extent(self) -> f64 {
         self.spacing_m * f64::from(self.cells)
@@ -549,6 +571,27 @@ impl Region {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn project_ticks_is_canonical_and_rejects_outside() {
+        let chart = RegionChart {
+            radius_m: 600_000.0,
+            latitude_rad: 0.1,
+            longitude_rad: 0.2,
+            spacing_m: 250.0,
+            cells: 8,
+        };
+        let point = [801.25, 1200.125];
+        assert_eq!(
+            chart.project_ticks(chart.direction(point)),
+            Some([12820, 19202])
+        );
+        assert!(
+            chart
+                .project_ticks(chart.direction([-10.0, 12.0]))
+                .is_none()
+        );
+    }
+
     use super::*;
     #[test]
     fn region_shares_bed_water_and_edge_weight() -> io::Result<()> {

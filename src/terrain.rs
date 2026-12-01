@@ -6,8 +6,8 @@ pub use region::{Region, RegionCell, RegionChart, RegionSample, WaterKind};
 mod channel_mesh;
 pub use channel_mesh::{ChannelPatch, ChannelVertex, ShorelinePartition, partition_triangle};
 
-#[cfg(feature = "gpu")]
-pub mod gpu;
+/// Canonical terrain lattice resolution in ticks per metre.
+pub const TERRAIN_TICKS_PER_METRE: f64 = 16.0;
 
 // The GPU is the sole procedural geometric refinement evaluator.
 // Shared coefficients also define the CPU broad-phase envelope.
