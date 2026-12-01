@@ -37,4 +37,3 @@ required-features = ["gpu"]
 [[example]]
 name = "foliage_lab"
 required-features = ["gpu"]
-
