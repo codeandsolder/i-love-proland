@@ -132,7 +132,7 @@ mod tests {
                 assert_eq!(frame, original);
             }
             baseline = Some(frame);
-            assert!(!baked.indices.is_empty());
+            assert_ne!(baked.indices, [] as [u32; 0]);
             assert!(
                 baked
                     .indices
