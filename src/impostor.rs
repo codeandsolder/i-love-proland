@@ -1484,10 +1484,12 @@ fn validate_material_tiers(
 }
 
 impl TreeRenderer {
-    /// Shared pipeline bundle used by this retained family.
-    #[must_use]
-    pub const fn pipelines(&self) -> &TreePipelines {
-        &self.pipelines
+    /// Whether a pipeline bundle can draw this family's retained resources.
+    #[must_use = "Validate all retained families before changing their pipelines"]
+    pub fn compatible_pipelines(&self, pipelines: &TreePipelines) -> bool {
+        pipelines.material_layout == self.pipelines.material_layout
+            && pipelines.instance_layout == self.pipelines.instance_layout
+            && pipelines.module_layout == self.pipelines.module_layout
     }
 
     /// Install a sample-count variant of the original shared pipeline bundle.
@@ -1497,10 +1499,7 @@ impl TreeRenderer {
     /// # Errors
     /// Rejects a bundle that does not share the original binding layouts.
     pub fn set_pipelines(&mut self, pipelines: &TreePipelines) -> Result<()> {
-        if pipelines.material_layout != self.pipelines.material_layout
-            || pipelines.instance_layout != self.pipelines.instance_layout
-            || pipelines.module_layout != self.pipelines.module_layout
-        {
+        if !self.compatible_pipelines(pipelines) {
             return Err(Error::InvalidConfiguration(
                 "incompatible retained tree pipeline layouts",
             ));
