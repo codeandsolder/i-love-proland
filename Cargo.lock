@@ -290,7 +290,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 [[package]]
 name = "lorax-rs"
 version = "0.1.0"
-source = "git+https://github.com/codeandsolder/lorax-rs?rev=bc90953a8869c7b7fe8cadfc449e350275f22077#bc90953a8869c7b7fe8cadfc449e350275f22077"
+source = "git+https://github.com/codeandsolder/lorax-rs?rev=08a23a9296ab33d69083f497705332de60f2b2ae#08a23a9296ab33d69083f497705332de60f2b2ae"
 
 [[package]]
 name = "naga"
