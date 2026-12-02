@@ -787,6 +787,22 @@ enum PassOutput {
     PrimitiveIds,
 }
 
+fn reactive_stencil(enabled: bool) -> wgpu::StencilState {
+    if !enabled {
+        return wgpu::StencilState::default();
+    }
+    let face = wgpu::StencilFaceState {
+        pass_op: wgpu::StencilOperation::Replace,
+        ..wgpu::StencilFaceState::IGNORE
+    };
+    wgpu::StencilState {
+        front: face,
+        back: face,
+        read_mask: 0,
+        write_mask: 1,
+    }
+}
+
 fn render_pipeline(
     device: &wgpu::Device,
     pipeline_layout: &wgpu::PipelineLayout,
@@ -858,20 +874,7 @@ fn render_pipeline(
             format: config.depth_format,
             depth_write_enabled: Some(true),
             depth_compare: Some(config.depth_compare),
-            stencil: if config.reactive_stencil {
-                let face = wgpu::StencilFaceState {
-                    pass_op: wgpu::StencilOperation::Replace,
-                    ..wgpu::StencilFaceState::IGNORE
-                };
-                wgpu::StencilState {
-                    front: face,
-                    back: face,
-                    read_mask: 0,
-                    write_mask: 1,
-                }
-            } else {
-                wgpu::StencilState::default()
-            },
+            stencil: reactive_stencil(config.reactive_stencil),
             bias: wgpu::DepthBiasState::default(),
         }),
         multisample: wgpu::MultisampleState {
