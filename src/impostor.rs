@@ -699,6 +699,8 @@ pub struct TreeRenderConfig {
     /// Match the caller-owned camera projection and depth clear value.
     pub depth_compare: wgpu::CompareFunction,
     pub sample_count: u32,
+    /// Mark visible tree fragments with stencil reference 1 for temporal history rejection.
+    pub reactive_stencil: bool,
     /// Allocate optional single-sample raw triangle-coverage pipelines.
     pub triangle_coverage: bool,
 }
@@ -785,6 +787,22 @@ enum PassOutput {
     PrimitiveIds,
 }
 
+fn reactive_stencil(enabled: bool) -> wgpu::StencilState {
+    if !enabled {
+        return wgpu::StencilState::default();
+    }
+    let face = wgpu::StencilFaceState {
+        pass_op: wgpu::StencilOperation::Replace,
+        ..wgpu::StencilFaceState::IGNORE
+    };
+    wgpu::StencilState {
+        front: face,
+        back: face,
+        read_mask: 0,
+        write_mask: 1,
+    }
+}
+
 fn render_pipeline(
     device: &wgpu::Device,
     pipeline_layout: &wgpu::PipelineLayout,
@@ -856,7 +874,7 @@ fn render_pipeline(
             format: config.depth_format,
             depth_write_enabled: Some(true),
             depth_compare: Some(config.depth_compare),
-            stencil: wgpu::StencilState::default(),
+            stencil: reactive_stencil(config.reactive_stencil),
             bias: wgpu::DepthBiasState::default(),
         }),
         multisample: wgpu::MultisampleState {
@@ -1209,6 +1227,7 @@ fn build_mesh_draw(
 pub struct TreePipelines {
     compaction: CompactionPipeline,
     config: TreeRenderConfig,
+    triangle_ids: bool,
     normal: DrawPipelines,
     coverage: Option<DrawPipelines>,
     material_layout: wgpu::BindGroupLayout,
@@ -1263,6 +1282,71 @@ fn tree_shader(device: &wgpu::Device, triangle_ids: bool) -> wgpu::ShaderModule 
     })
 }
 
+fn compile_draw_pipelines(
+    device: &wgpu::Device,
+    config: TreeRenderConfig,
+    triangle_ids: bool,
+    build_coverage: bool,
+    [material_layout, instance_layout, module_layout]: [&wgpu::BindGroupLayout; 3],
+) -> (DrawPipelines, Option<DrawPipelines>) {
+    let shader = tree_shader(device, triangle_ids);
+    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("i-love-proland standard tree and impostor layout"),
+        bind_group_layouts: &[Some(material_layout), Some(instance_layout)],
+        immediate_size: 0,
+    });
+    let module_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("i-love-proland source module expansion layout"),
+        bind_group_layouts: &[
+            Some(material_layout),
+            Some(instance_layout),
+            Some(module_layout),
+        ],
+        immediate_size: 0,
+    });
+    let vertex_layout = [Some(wgpu::VertexBufferLayout {
+        array_stride: core::mem::size_of::<TreeVertex>() as u64,
+        step_mode: wgpu::VertexStepMode::Vertex,
+        attributes: &wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x2],
+    })];
+    let make = |output| DrawPipelines {
+        mesh: render_pipeline(
+            device,
+            &pipeline_layout,
+            &shader,
+            PassKind::Mesh,
+            &vertex_layout,
+            config,
+            output,
+        ),
+        modules: render_pipeline(
+            device,
+            &module_pipeline_layout,
+            &shader,
+            PassKind::Module,
+            &[],
+            config,
+            output,
+        ),
+        impostor: render_pipeline(
+            device,
+            &pipeline_layout,
+            &shader,
+            PassKind::Impostor,
+            &[],
+            config,
+            output,
+        ),
+    };
+    let normal = make(if triangle_ids {
+        PassOutput::PrimitiveIds
+    } else {
+        PassOutput::Color
+    });
+    let coverage = build_coverage.then(|| make(PassOutput::Coverage));
+    (normal, coverage)
+}
+
 impl TreePipelines {
     /// Compile once for every compatible render-target configuration.
     ///
@@ -1302,6 +1386,11 @@ impl TreePipelines {
         if config.sample_count == 0 || !config.sample_count.is_power_of_two() {
             return Err(Error::InvalidConfiguration("invalid tree sample count"));
         }
+        if config.reactive_stencil && !config.depth_format.has_stencil_aspect() {
+            return Err(Error::InvalidConfiguration(
+                "reactive tree rendering requires a stencil aspect",
+            ));
+        }
         let device = compaction.device();
         let atlas_sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("i-love-proland angular view trilinear sampler"),
@@ -1311,65 +1400,16 @@ impl TreePipelines {
             ..Default::default()
         });
         let source_sampler = make_source_sampler(device);
-        let shader = tree_shader(device, triangle_ids);
         let material_layout = render_layout(device);
         let instance_layout = instance_layout(device);
         let module_layout = module_layout(device);
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("i-love-proland standard tree and impostor layout"),
-            bind_group_layouts: &[Some(&material_layout), Some(&instance_layout)],
-            immediate_size: 0,
-        });
-        let module_pipeline_layout =
-            device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("i-love-proland source module expansion layout"),
-                bind_group_layouts: &[
-                    Some(&material_layout),
-                    Some(&instance_layout),
-                    Some(&module_layout),
-                ],
-                immediate_size: 0,
-            });
-        let vertex_layout = [Some(wgpu::VertexBufferLayout {
-            array_stride: core::mem::size_of::<TreeVertex>() as u64,
-            step_mode: wgpu::VertexStepMode::Vertex,
-            attributes: &wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x2],
-        })];
-        let make = |output| DrawPipelines {
-            mesh: render_pipeline(
-                device,
-                &pipeline_layout,
-                &shader,
-                PassKind::Mesh,
-                &vertex_layout,
-                config,
-                output,
-            ),
-            modules: render_pipeline(
-                device,
-                &module_pipeline_layout,
-                &shader,
-                PassKind::Module,
-                &[],
-                config,
-                output,
-            ),
-            impostor: render_pipeline(
-                device,
-                &pipeline_layout,
-                &shader,
-                PassKind::Impostor,
-                &[],
-                config,
-                output,
-            ),
-        };
-        let normal = make(if triangle_ids {
-            PassOutput::PrimitiveIds
-        } else {
-            PassOutput::Color
-        });
-        let coverage = config.triangle_coverage.then(|| make(PassOutput::Coverage));
+        let (normal, coverage) = compile_draw_pipelines(
+            device,
+            config,
+            triangle_ids,
+            config.triangle_coverage,
+            [&material_layout, &instance_layout, &module_layout],
+        );
         let quad_indices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("i-love-proland billboard quad 6 indices"),
             contents: bytemuck::cast_slice(&[0_u32, 1, 2, 2, 1, 3]),
@@ -1379,6 +1419,7 @@ impl TreePipelines {
         Ok(Self {
             compaction: compaction.clone(),
             config,
+            triangle_ids,
             normal,
             coverage,
             material_layout,
@@ -1389,6 +1430,34 @@ impl TreePipelines {
             placeholder,
             quad_indices,
         })
+    }
+
+    /// Recompile only target-dependent color pipelines, retaining every
+    /// existing bind layout, sampler, compaction pipeline and coverage pass.
+    ///
+    /// # Errors
+    /// Rejects invalid sample counts and multisampled primitive-ID capture.
+    pub fn with_sample_count(&self, sample_count: u32) -> Result<Self> {
+        if !matches!(sample_count, 1 | 2 | 4 | 8 | 16) || (self.triangle_ids && sample_count != 1) {
+            return Err(Error::InvalidConfiguration("invalid tree sample count"));
+        }
+        let mut next = self.clone();
+        if sample_count != self.config.sample_count {
+            next.config.sample_count = sample_count;
+            let (normal, _) = compile_draw_pipelines(
+                self.device(),
+                next.config,
+                self.triangle_ids,
+                false,
+                [
+                    &self.material_layout,
+                    &self.instance_layout,
+                    &self.module_layout,
+                ],
+            );
+            next.normal = normal;
+        }
+        Ok(next)
     }
 
     #[must_use = "Use the owning device to create compatible render resources"]
@@ -1438,6 +1507,30 @@ fn validate_material_tiers(
 }
 
 impl TreeRenderer {
+    /// Whether a pipeline bundle can draw this family's retained resources.
+    #[must_use = "Validate all retained families before changing their pipelines"]
+    pub fn compatible_pipelines(&self, pipelines: &TreePipelines) -> bool {
+        pipelines.material_layout == self.pipelines.material_layout
+            && pipelines.instance_layout == self.pipelines.instance_layout
+            && pipelines.module_layout == self.pipelines.module_layout
+    }
+
+    /// Install a sample-count variant of the original shared pipeline bundle.
+    /// No source geometry, textures, materials, instances or indirect buffers
+    /// are rebuilt.
+    ///
+    /// # Errors
+    /// Rejects a bundle that does not share the original binding layouts.
+    pub fn set_pipelines(&mut self, pipelines: &TreePipelines) -> Result<()> {
+        if !self.compatible_pipelines(pipelines) {
+            return Err(Error::InvalidConfiguration(
+                "incompatible retained tree pipeline layouts",
+            ));
+        }
+        self.pipelines = pipelines.clone();
+        Ok(())
+    }
+
     /// Bind a physical family to a shared immutable pipeline bundle.
     /// All materials within a tier share that tier's compacted instances.
     ///
