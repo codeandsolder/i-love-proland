@@ -699,6 +699,8 @@ pub struct TreeRenderConfig {
     /// Match the caller-owned camera projection and depth clear value.
     pub depth_compare: wgpu::CompareFunction,
     pub sample_count: u32,
+    /// Mark visible tree fragments with stencil reference 1 for temporal history rejection.
+    pub reactive_stencil: bool,
     /// Allocate optional single-sample raw triangle-coverage pipelines.
     pub triangle_coverage: bool,
 }
@@ -856,7 +858,20 @@ fn render_pipeline(
             format: config.depth_format,
             depth_write_enabled: Some(true),
             depth_compare: Some(config.depth_compare),
-            stencil: wgpu::StencilState::default(),
+            stencil: if config.reactive_stencil {
+                let face = wgpu::StencilFaceState {
+                    pass_op: wgpu::StencilOperation::Replace,
+                    ..wgpu::StencilFaceState::IGNORE
+                };
+                wgpu::StencilState {
+                    front: face,
+                    back: face,
+                    read_mask: 0,
+                    write_mask: 1,
+                }
+            } else {
+                wgpu::StencilState::default()
+            },
             bias: wgpu::DepthBiasState::default(),
         }),
         multisample: wgpu::MultisampleState {
@@ -1367,6 +1382,11 @@ impl TreePipelines {
     ) -> Result<Self> {
         if config.sample_count == 0 || !config.sample_count.is_power_of_two() {
             return Err(Error::InvalidConfiguration("invalid tree sample count"));
+        }
+        if config.reactive_stencil && !config.depth_format.has_stencil_aspect() {
+            return Err(Error::InvalidConfiguration(
+                "reactive tree rendering requires a stencil aspect",
+            ));
         }
         let device = compaction.device();
         let atlas_sampler = device.create_sampler(&wgpu::SamplerDescriptor {

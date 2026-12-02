@@ -1384,6 +1384,7 @@ fn reference_pipelines(device: &wgpu::Device) -> Result<TreePipelines, Box<dyn E
             depth_format: wgpu::TextureFormat::Depth24Plus,
             depth_compare: wgpu::CompareFunction::Less,
             sample_count: 1,
+            reactive_stencil: false,
         },
     )?)
 }
