@@ -1,6 +1,8 @@
 //! Fixed, specification-independent hashing. Never substitute the standard-library default hasher
 //! or a platform RNG: persistent object IDs rely on these exact bits.
 
+/// Stable 64-bit mixing primitive used by the canonical generator and visual seeds.
+#[must_use = "Use the mixed word instead of the original seed."]
 pub const fn mix64(mut x: u64) -> u64 {
     x ^= x >> 30;
     x = x.wrapping_mul(0xbf58_476d_1ce4_e5b9);

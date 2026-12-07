@@ -10,29 +10,5 @@ readme = "README.md"
 keywords = ["procedural", "scatter", "terrain", "planet", "deterministic"]
 categories = ["game-development", "graphics", "algorithms"]
 
-[dependencies]
-bytemuck = { version = "1.23", features = ["derive"], optional = true }
-wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "vulkan", "parking_lot"], optional = true }
-
 [lints.rust]
 unsafe_code = "forbid"
-
-[features]
-default = []
-gpu = ["dep:wgpu", "dep:bytemuck"]
-
-[dev-dependencies]
-pollster = "1.0"
-naga = { version = "30.0.1", features = ["wgsl-in"] }
-
-[[example]]
-name = "gpu_compaction"
-required-features = ["gpu"]
-
-[[example]]
-name = "forest_render"
-required-features = ["gpu"]
-
-[[example]]
-name = "foliage_lab"
-required-features = ["gpu"]

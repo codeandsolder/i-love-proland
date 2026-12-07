@@ -17,26 +17,8 @@
 //!
 //! No source code or assets from the original Proland project are included.
 
-#[cfg(feature = "gpu")]
-pub mod atlas_bake;
-#[cfg(feature = "gpu")]
-pub mod billboard;
-#[cfg(feature = "gpu")]
-pub mod canopy_card;
 /// Renderer-independent procedural species and hierarchical foliage geometry.
 pub mod foliage;
-#[cfg(feature = "gpu")]
-pub mod gpu;
-#[cfg(feature = "gpu")]
-pub mod impostor;
-#[cfg(feature = "gpu")]
-pub mod material;
-#[cfg(feature = "gpu")]
-mod module_bake;
-#[cfg(feature = "gpu")]
-pub mod procedural;
-#[cfg(feature = "gpu")]
-pub mod wind;
 
 mod domain;
 mod error;
@@ -53,6 +35,7 @@ pub use generator::{
     Candidate, CellAddress, Distribution, Generator, GeneratorConfig, Instance, LAYOUT_VERSION,
     Layer,
 };
+pub use random::mix64;
 pub use selection::{Variant, choose_variant};
 pub use stream::{CellRect, TileWindow};
 pub use world_edits::{
