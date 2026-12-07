@@ -1,4 +1,6 @@
 //! Immutable regional terrain and local fluvial morphology.
+mod relief;
+pub use relief::ReliefAtlas;
 mod channel;
 pub use channel::{ChannelField, Reach, Section, Weathered};
 mod region;
