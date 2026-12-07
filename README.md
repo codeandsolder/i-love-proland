@@ -124,87 +124,14 @@ generated edits. No scene-size-sized save files are required.
 cargo +stable run --locked --example edits
 ```
 
-### GPU visibility and mesh/impostor compaction (opt-in)
+### Runtime rendering
 
-The optional `gpu` feature enables a standalone **wgpu 30** compute pipeline.
-The CPU generator still owns object existence, stable 128-bit IDs, habitat
-decisions, model variants and saved-world changes. After the host projects
-those objects onto the current terrain LOD and converts their positions to
-camera-relative floats, `gpu::PackedInstance::from_instance` produces a fixed
-112-byte shader record. It retains all four object-ID words, two model-ID words
-and two layer-ID words through GPU filtering.
-
-Construct one device-scoped `gpu::CompactionPipeline` for multiple
-compactors; a `gpu::GpuCompactor` retains a candidate batch until replaced, and accepts and a camera
-frustum, then dispatches a WGSL compute pass that culls bounding spheres,
-chooses mesh vs impostor by **projected canopy diameter in pixels**, and
-selects the authored distance tier within the mesh class. The ordered
-`MeshLods` table accepts any number of mesh ranges, followed by exactly
-one impostor bin. Authored cheap tiers can explicitly prefer their own
-geometry over the generated impostor. A host that selects its explicit
-population with a complementary aggregate handoff can disable the
-independent subpixel cutoff. Every candidate is atomically appended at most once.
-Each bin has its own indexed-indirect record and device-aligned storage
-slice of frame-local u32 candidate indices, exposed together with the
-shared input record buffer through `compactor.bin(index)`. Draw materials
-within a tier share its instance list and immutable uploaded source
-mesh buffers; no per-material compaction or CPU readback is needed.
-
-Very small trees are handled by the future aggregate canopy shading path;
-they are excluded from mesh/impostor lists without deleting canonical world
-objects. The GPU's parallel append order is deliberately unspecified: neither
-save files nor gameplay should depend on draw-buffer ordering. Group calls by
-mesh/material batch when using different source geometries; variant IDs
-survive in the GPU record for shader variation and batching.
-
-```bash
-cargo +stable test --locked --all-features --all-targets
-cargo +stable run --release --features gpu --example gpu_compaction
-```
-
-The headless example uses a real Vulkan adapter, copies both GPU result
-buffers back, and compares **every 128-bit ID and complete instance record**
-against the CPU reference classifier, independent of GPU workgroup ordering.
-It also reports end-to-end upload, compaction and GPU-synchronization timing.
-A Vulkan-capable device is required for that example; CPU-only users never
-enable wgpu. See the [GPU architecture, ABI and integration guide](docs/gpu.md)
-for shader bindings, indirect-draw layouts, reproducibility boundaries and
-resource limits.
-
-### Actual near-tree meshes and 32-angle impostor draws
-
-The GPU feature also provides `impostor::TreeMesh` and `TreeRenderer`, which
-consume the original candidate buffer, compacted index bins, and **indexed-indirect draw counts**
-inside an existing wgpu render pass. It draws multiple independently textured original source-material meshes nearby
-with **one GPU visibility-compaction pass** and **one** middle-distance
-camera-facing impostor draw. Each near-field material retains its own
-alpha-cutoff/UVs and indexed mesh; shared near instance counts are copied
-GPU-to-GPU into material-specific indirect arguments. The fixed
-**8 azimuth × 4 elevation** atlas supports overhead aircraft views and blends
-adjacent view angles without changing canonical object identities.
-
-A generic Rust reference baker (`atlas_bake::bake_scene`) generates one 32-view
-atlas from **multiple original UV-textured, alpha-masked source materials**
-(e.g., separately textured trunk and leaves with shared depth). The
-single-material `bake_mesh` convenience function uses the same pipeline.
-Both operate on source triangles with bilinear sRGB
-source sampling, per-supersample alpha cutout, depth testing, 2× supersampling,
-linear-light resolve and independently padded tiles. A headless Vulkan example creates a deterministic
-forest and actually renders both stages at **1280×720, 90° FOV**:
-
-```bash
-cargo +stable run --release --locked --features gpu --example forest_render -- /path/to/output-prefix
-```
-
-The example also accepts host-decoded raw RGBA8 texture data, including
-textures decoded from the original Parallax DDS assets. Production hosts
-can bind existing compressed BC3/BC7 source texture views directly,
-without duplicating the source image into an RGBA GPU allocation. Source polygons are
-still synthetic; integration of transformed KSP `.mu` meshes and their
-separate materials, production coverage-preserving mip chains and the distant
-terrain canopy are follow-up tasks. Single-sample rendering uses stable ordered
-alpha coverage, while multisample targets can use hardware alpha-to-coverage. See [impostor and rendering documentation](docs/impostors.md)
-for the GPU drawing contract and atlas convention.
+The GPU vegetation runtime (visibility compaction, source mesh and impostor
+rendering, atlas baking, wind, and procedural render adapters) belongs to
+[YARUGC](https://github.com/codeandsolder/yarugc-rs), alongside the shared
+device, terrain and physics runtime. Proland remains a portable generator;
+its canonical identity, geometry and habitat algorithms never depend on
+GPU or renderer state.
 
 ### Planetary surfaces
 
@@ -236,22 +163,12 @@ densities, variant IDs/weights, and canonical habitat definitions. Altering
 these values can intentionally regenerate positions; changing
 `cells_per_tile` alone does **not**.
 
-This first release is the **portable placement core**, not the complete forest
-renderer. In particular it does not yet contain:
-
-- GPU-side *canonical world generation*, habitat texture filtering, model
-  geometry selection or impostor atlas baking (the current GPU feature covers
-  frustum/LOD filtering, compaction and indirect draw arguments);
-- the Proland-style distance-dependent terrain canopy BRDF;
-- a built-in save-file serializer or direct integration with KSP's `planetmap`;
-  the mutation record schema and streaming queries are already provided;
-- an exact global Poisson-disk hard-core rejection between arbitrary
-  neighbourhood candidates (stratified mode is a practical, not mathematically
-  identical, alternative).
-
-These rendering and engine-specific cache layers will compose around the
-canonical IDs rather than own them. No source assets, C++ or GL dependencies
-are part of this crate.
+This is the portable placement and foliage core, not a second rendering
+engine. Canonical habitat, world edits, and geometry are independent of
+runtime visibility, physics and frame scheduling. The mutation record schema
+and streaming queries are provided; save-file encoding remains host policy.
+Stratified sampling is not an exact global Poisson-disk hard-core rejection
+between arbitrary neighbourhood candidates.
 
 ## Development
 
@@ -275,30 +192,11 @@ not bundled here.
 ### Procedural foliage
 
 The built-in [foliage module](docs/foliage/README.md)
-library creates deterministic stem and foliage hierarchies, then approximates
-them using projected-size LOD. Source bounds and seeds remain unchanged as the
-view moves; generation is independent of the scatter/cell system. The
-gpu-feature adapter in src/procedural.rs converts its mesh output into the same
-normalized TreeVertex/TreeMesh format used by our existing instanced renderer.
+creates deterministic stem and foliage hierarchies, then approximates them
+using projected-size LOD. Source bounds and seeds remain unchanged as the
+view moves; generation is independent of the scatter/cell system.
 
-The initial output uses stem cylinders and conservative octahedral foliage
-volumes; these are **new procedural trees**, not replacements for Parallax
-OakTree source art, wind or physical collisions. Fit the existing authored
-asset and compare appearance before routing KSP's existing families through
-the new path.
-
-Run a deterministic mesh-tier inspection without a GPU:
-
-    cargo run --features gpu --example procedural_lod
-
-Use a 1x1 white SourceImage with the mesh if no authored material texture is
-available. Upload with ProceduralMesh::upload(device) and reuse source_frame()
-for the entire tier family. The renderer's source shader currently consumes
-position/color/UV but not Lorax normals; deferred procedural relighting and
-view-specific GPU tessellation are explicit future work.
-
-The pure generator is available as i_love_proland::foliage with or without
-the gpu feature:
+The pure generator is available as `i_love_proland::foliage`:
 
 ~~~rust
 use i_love_proland::foliage::{Plant, ScreenLod, Species};
@@ -311,20 +209,13 @@ assert!(!mesh.indices.is_empty());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ~~~
 
-The renderer adapter requires the gpu feature, but the plant model and LOD
-tessellation do not.
-
 #### Source-fitted foliage normalization
 
-Lorax's SourceFit supplies the original authored SourceFrame independently from
-the fitted geometry's conservative Bounds. Proland now uses that authored
-frame for all normalized TreeVertex positions and retains the source frame on
-every generated mesh. ProceduralMesh::culling_expansion() reports a separate
-visibility bound for generated geometry (typically slightly larger when fitted
-branch cylinders extend outside the original sphere). Apply that factor to
-culling, NOT to instance scale or tree placement, which must remain exactly
-the same at every LOD. Source-card UVs/materials are retained by Lorax but are
-not yet baked into cluster impostors.
+`SourceFit` retains the original authored `SourceFrame` independently from
+fitted geometry's conservative `Bounds`. Every generated LOD uses that same
+source frame. The runtime adapter in YARUGC normalizes render vertices and
+uses a separate conservative culling radius, never changing instance scale,
+canonical identity or tree placement.
 
 ### Terrain execution
 
