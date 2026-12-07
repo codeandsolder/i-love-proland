@@ -1,0 +1,876 @@
+{
+  "repo": "i-love-proland",
+  "host": "acer",
+  "clones": [
+    "/home/jan/projects/i-love-proland",
+    "/home/jan/audit/i-love-proland"
+  ],
+  "worktrees": [
+    {
+      "path": "/home/jan/projects/i-love-proland",
+      "sha": "95267eeb936a78d0dca94457a6374709f7dc363e",
+      "branch": "master",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": true,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/build/yarugc-engine-20261129/proland",
+      "sha": "15e30efb48a07742a3add81f8903f04327c1a028",
+      "branch": "refactor/remove-terrain-runtime-20261201",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "87",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/projects/proland-foliage-20261207",
+      "sha": "aed34e6901f1cfea76c23ae96a314ae01b362b3e",
+      "branch": "refactor/integrate-foliage-20261207",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "110",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/projects/proland-pure-generation-20261207",
+      "sha": "0570ae8d29783b76cf14888e54a0d59ac68ca47e",
+      "branch": "refactor/pure-generation-20261207",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "112",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/projects/proland-settings-20261202",
+      "sha": "b87bb9d54ba75ed228c657ee2b051793568e09b9",
+      "branch": "feat/retained-sample-config",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "92",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/projects/strict-rollout-fleet-20261201/i-love-proland",
+      "sha": "59136a4c09aa54029ce533004055815a2ebd3288",
+      "branch": "",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "88",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-broadleaf-20261124",
+      "sha": "a9618310c4370c84fca347c6b75c2d804839c748",
+      "branch": "feat/broadleaf-scaffold-integration-20261124",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "60",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-coverage-20261124",
+      "sha": "960756f3e9efbe50f46e2704063460d4446aba0d",
+      "branch": "feat/triangle-coverage-diagnostics-20261124",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "58",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-foliage-renderer-20261125",
+      "sha": "7233c1c508587d712b4120f93e93625e79a92fc3",
+      "branch": "integration/foliage-renderer-20261125",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-mesh-contact-feature-20261125",
+      "sha": "6f4d36ec96795f77b691e19998c802057a8da000",
+      "branch": "feat/mesh-contact-feature-rejection-20261125",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-mesh-contact-packed-20261125",
+      "sha": "8db7f2dbca5f7125befd614630bf144748775db3",
+      "branch": "feat/mesh-contact-packed-dispatch-20261125",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-mesh-optimization-20261125",
+      "sha": "788efdb10650ff069d9ea463c6b42ce34e69db53",
+      "branch": "integration/mesh-optimization-20261125",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-staggered-lod-20261124",
+      "sha": "24646ebe042996f522183810ee1c6a57400cfe2f",
+      "branch": "feat/staggered-screen-lod-20261124",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "53",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-terrain-amplification-20261122",
+      "sha": "97249b5066cbc9fd678eb92d088c581955dd17d5",
+      "branch": "integration/terrain-weathering-20261122",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [
+        "M examples/terrain_amplification/landscape.rs",
+        " M examples/terrain_amplification/landscape/view.rs",
+        " M examples/terrain_amplification/landscape/view/rock.rs",
+        " M examples/terrain_amplification/main.rs",
+        " M src/terrain.rs",
+        "?? src/terrain/relief.rs"
+      ],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false,
+      "checkpoint": "3e9b46e38989e43ae4d9861e11d56b6f5fc18c6b",
+      "generated_discard": []
+    },
+    {
+      "path": "/home/jan/worktrees/i-love-proland-tight-impostors-20261124",
+      "sha": "cfdb0b0f1a760eeaea5b0f4e5bf88dc55f008055",
+      "branch": "feat/tight-procedural-impostor-atlases-20261124",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "54",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/proland-dependency-audit-20261126",
+      "sha": "e6ec87e96c550d419668a261cf33869a06d94ec0",
+      "branch": "fix/gpu-backend-features-20261126",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "merged-pr",
+      "coverage": "76",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/worktrees/proland-depth-lighting-20261122",
+      "sha": "6de4505d7fdea8688fd4b3bab1f30452147ce0b1",
+      "branch": "render/depth-and-lighting-20261122",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/projects/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    },
+    {
+      "path": "/home/jan/audit/i-love-proland",
+      "sha": "d255e1e423456768780786b77289e54894899a52",
+      "branch": "master",
+      "locked": false,
+      "prunable": false,
+      "clone": "/home/jan/audit/i-love-proland",
+      "primary": false,
+      "dirty": [],
+      "ignored": [],
+      "active": [],
+      "status": "main",
+      "coverage": "origin/master",
+      "extra": [],
+      "unknown_ignored": [],
+      "skip": false
+    }
+  ],
+  "sources": [
+    {
+      "sha": "f9212879e3f04a646711ed6fd9e92a1436df4e23",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "checkpoint/terrain-relief-atlas-20261125"
+        }
+      ],
+      "status": "remote",
+      "coverage": "origin/checkpoint/terrain-relief-atlas-20261125",
+      "subject": "Checkpoint unpublished research during cross-repository integration audit"
+    },
+    {
+      "sha": "1b7131db2ec19d237ebd3bca91e10b0ccb5d2fb7",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "experiment/terrain-amplification-20261122"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Weather river valleys with incised channels and asymmetric alluvium"
+    },
+    {
+      "sha": "a9618310c4370c84fca347c6b75c2d804839c748",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/broadleaf-scaffold-integration-20261124"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/broadleaf-scaffold-integration-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "60",
+      "subject": "Pin merged Lorax broadleaf generator"
+    },
+    {
+      "sha": "a8decb611b5e04706c968697797d8e1e3787a7fc",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/compound-body-pairs-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Resolve compound-contact regression lints"
+    },
+    {
+      "sha": "fb78371fb7bdb8f8087a784866a72dd3d9a0f673",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/contact-impact-speed-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Record incident contact speed and solved impulses for part damage"
+    },
+    {
+      "sha": "c2e20832d94fcfa440102178eb00f5edededce33",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/leaflet-canopy-material-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Use individually justified numeric conversion expectations"
+    },
+    {
+      "sha": "bc137e1f0e6930b41a2e8de3144928b4faa5ff25",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-adaptive-order-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Separate mixed-shell fixture construction from containment assertions"
+    },
+    {
+      "sha": "7d4413199b48d0b9b93aae6732779bcbdd91912e",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-coarse-envelope-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Exercise coarse rejection between closed components and preserve enclosed impacts"
+    },
+    {
+      "sha": "6f4d36ec96795f77b691e19998c802057a8da000",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-feature-rejection-20261125"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-feature-rejection-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Use fused authored vertex fixture transforms"
+    },
+    {
+      "sha": "27776dc67b78421c4ca5e84bd106905402cbee33",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-hierarchy-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Fix motor impact shader and factor compact dispatch setup"
+    },
+    {
+      "sha": "8db7f2dbca5f7125befd614630bf144748775db3",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-packed-dispatch-20261125"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-contact-packed-dispatch-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Preserve full GPU timestamp range in packed-width benchmarks"
+    },
+    {
+      "sha": "906b538ca6ecca5a6b94953e038ced7b7cd7d61a",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/mesh-sweep-relative-motion-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Validate relative linear crossing and restored world witness coordinates"
+    },
+    {
+      "sha": "6046a1fd0c710f2d5024787737ba0cd267d05078",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/per-form-physical-culling-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "52",
+      "subject": "Correct rustdoc code spans in per-form source radius metadata"
+    },
+    {
+      "sha": "b87bb9d54ba75ed228c657ee2b051793568e09b9",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/retained-sample-config"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/retained-sample-config"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "92",
+      "subject": "Factor reactive stencil state out of render pipeline construction"
+    },
+    {
+      "sha": "24646ebe042996f522183810ee1c6a57400cfe2f",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/staggered-screen-lod-20261124"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/staggered-screen-lod-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "53",
+      "subject": "Use exact fused rank remapping in CPU LOD classifier"
+    },
+    {
+      "sha": "f3faed2f9c82cbb083bf9233ebf9b70e29f0fa17",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/textured-canopy-cards-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "55",
+      "subject": "Respect single-lint expectations and use fused shading arithmetic"
+    },
+    {
+      "sha": "cfdb0b0f1a760eeaea5b0f4e5bf88dc55f008055",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/tight-procedural-impostor-atlases-20261124"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/tight-procedural-impostor-atlases-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "54",
+      "subject": "Keep raster benchmark within strict lint policy"
+    },
+    {
+      "sha": "960756f3e9efbe50f46e2704063460d4446aba0d",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/triangle-coverage-diagnostics-20261124"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/triangle-coverage-diagnostics-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "58",
+      "subject": "Keep optional raster coverage pipeline initialization within lint budget"
+    },
+    {
+      "sha": "d0ab84a8dbd3b1093f4022b919335f723c66fcdf",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "feat/whorled-conifer-integration-20261124"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "57",
+      "subject": "Integrate Lorax whorled conifers in the procedural forest catalog"
+    },
+    {
+      "sha": "e6ec87e96c550d419668a261cf33869a06d94ec0",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "fix/gpu-backend-features-20261126"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "fix/gpu-backend-features-20261126"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "76",
+      "subject": "Enable only the Vulkan backend used by GPU examples"
+    },
+    {
+      "sha": "57eeee7455758902ada4f441d219d6cfb6b4b9aa",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/articulated-islands-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Fix comparison syntax in articulated contact test"
+    },
+    {
+      "sha": "8a09e5833d4eefe88ee4eef732f6bbfd1964b778",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/contact-material-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Validate the shared collider shader ABI and separate material regression cases"
+    },
+    {
+      "sha": "7233c1c508587d712b4120f93e93625e79a92fc3",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/foliage-renderer-20261125"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/foliage-renderer-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Validate complete optional primitive-ID shader and share shader construction"
+    },
+    {
+      "sha": "c58ed17e9f41b24ddf62803593a836b12d905e19",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/gpu-scene-contact-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Resolve example physics test lints"
+    },
+    {
+      "sha": "6a7efa14eb9c4d5f3161b68f9df327f78b2751e9",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/gpu-terrain-20261122"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Use distinct names for point-grid dimensions"
+    },
+    {
+      "sha": "788efdb10650ff069d9ea463c6b42ce34e69db53",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/mesh-optimization-20261125"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/mesh-optimization-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Bound packed benchmark submissions to one dispatch per sample"
+    },
+    {
+      "sha": "057d7b72866b3bc8e0af4f2ab86bc064be3c435d",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/spherical-contact-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Resolve strict lint findings in terrain clearance and spherical projection"
+    },
+    {
+      "sha": "111bfaa8dab2ecded9084e3a2b7b8e8852fdc249",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/terrain-regeneration-20261125"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Fix canonical terrain regeneration diagnostic lint findings"
+    },
+    {
+      "sha": "97249b5066cbc9fd678eb92d088c581955dd17d5",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/terrain-weathering-20261122"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/terrain-weathering-20261122"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Accelerate broad channel detail queries with exact minimum hierarchy"
+    },
+    {
+      "sha": "e727832f92bd015d0038e51863da7f402dae3059",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "integration/unified-terrain-physics-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Compare GPU terrain against canonical CPU reference on actual devices"
+    },
+    {
+      "sha": "95267eeb936a78d0dca94457a6374709f7dc363e",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "master"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "master"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Update Shared CI trust roots (#88)"
+    },
+    {
+      "sha": "aed34e6901f1cfea76c23ae96a314ae01b362b3e",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/integrate-foliage-20261207"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/integrate-foliage-20261207"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "110",
+      "subject": "Integrate procedural foliage geometry, tests and documentation into Proland"
+    },
+    {
+      "sha": "0570ae8d29783b76cf14888e54a0d59ac68ca47e",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/pure-generation-20261207"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/pure-generation-20261207"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "112",
+      "subject": "Retain portable placement and foliage generation; move rendering to YARUGC"
+    },
+    {
+      "sha": "15e30efb48a07742a3add81f8903f04327c1a028",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/remove-terrain-runtime-20261201"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/remove-terrain-runtime-20261201"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "87",
+      "subject": "Merge remote-tracking branch 'origin/master' into refactor/remove-terrain-runtime-20261201"
+    },
+    {
+      "sha": "0904fd255f56ccc25157137ba8870a93d1c3bf1b",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "refactor/terrain-source-data-20261201"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "85",
+      "subject": "Format source contract API documentation"
+    },
+    {
+      "sha": "6de4505d7fdea8688fd4b3bab1f30452147ce0b1",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "render/depth-and-lighting-20261122"
+        },
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "render/depth-and-lighting-20261122"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Antialias source foliage cutouts with derivative-scaled MSAA coverage"
+    },
+    {
+      "sha": "6c6d2b46df6bf7cd5823ed6c88bba222ecbd7613",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "test/terrain-regeneration-20261124"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Support explicit adapter selection for cross-device regeneration checks"
+    },
+    {
+      "sha": "59136a4c09aa54029ce533004055815a2ebd3288",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "detached /home/jan/projects/strict-rollout-fleet-20261201/i-love-proland"
+        }
+      ],
+      "status": "merged-pr",
+      "coverage": "88",
+      "subject": "Merge remote-tracking branch 'origin/master' into HEAD"
+    },
+    {
+      "sha": "3e9b46e38989e43ae4d9861e11d56b6f5fc18c6b",
+      "names": [
+        {
+          "clone": "/home/jan/projects/i-love-proland",
+          "name": "local changes at /home/jan/worktrees/i-love-proland-terrain-amplification-20261122"
+        }
+      ],
+      "status": "archive",
+      "coverage": "",
+      "subject": "Checkpoint local source changes: i-love-proland-terrain-amplification-20261122"
+    },
+    {
+      "sha": "d255e1e423456768780786b77289e54894899a52",
+      "names": [
+        {
+          "clone": "/home/jan/audit/i-love-proland",
+          "name": "master"
+        },
+        {
+          "clone": "/home/jan/audit/i-love-proland",
+          "name": "master"
+        }
+      ],
+      "status": "main",
+      "coverage": "origin/master",
+      "subject": "Start independent deterministic planetary scatter crate"
+    }
+  ],
+  "blocked": []
+}
