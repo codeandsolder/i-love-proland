@@ -23,6 +23,8 @@ pub mod atlas_bake;
 pub mod billboard;
 #[cfg(feature = "gpu")]
 pub mod canopy_card;
+/// Renderer-independent procedural species and hierarchical foliage geometry.
+pub mod foliage;
 #[cfg(feature = "gpu")]
 pub mod gpu;
 #[cfg(feature = "gpu")]
@@ -35,8 +37,6 @@ mod module_bake;
 pub mod procedural;
 #[cfg(feature = "gpu")]
 pub mod wind;
-/// Renderer-independent procedural species and hierarchical foliage geometry.
-pub use lorax_rs as foliage;
 
 mod domain;
 mod error;
