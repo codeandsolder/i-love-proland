@@ -4,11 +4,11 @@
 //! separate. A host can cache meshes at chosen error levels, then use the
 //! shared GPU compactor to select one mesh tier per instance.
 
+use crate::foliage::{Bounds, Error as FoliageError, Plant, ScreenLod, SourceFrame};
 use crate::{
     Result,
     impostor::{TreeMesh, TreeVertex},
 };
-use lorax_rs::{Bounds, Error as FoliageError, Plant, ScreenLod, SourceFrame};
 
 /// Foliage mesh in the renderer's original source-unit-sphere coordinate frame.
 ///
@@ -112,7 +112,7 @@ pub fn bake(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lorax_rs::Species;
+    use crate::foliage::Species;
 
     #[test]
     fn generated_tiers_use_one_source_frame_with_valid_gpu_vertices()
@@ -160,7 +160,7 @@ mod tests {
     #[test]
     fn imported_oak_frame_is_not_rescaled_by_generated_aabb()
     -> std::result::Result<(), Box<dyn std::error::Error>> {
-        use lorax_rs::{Foliage, Stem};
+        use crate::foliage::{Foliage, Stem};
         let source = Plant::from_parts(
             vec![Stem {
                 start: [0.0, -5.0, 0.0],
@@ -282,14 +282,14 @@ impl CompiledModuleBank {
 /// Normalize a single Lorax branch or spatial canopy group into the
 /// shared source frame, retaining original component identity.
 fn pack_module(
-    module: &lorax_rs::Module,
+    module: &crate::foliage::Module,
     frame: SourceFrame,
 ) -> std::result::Result<crate::impostor::GpuModule, FoliageError> {
     let normalize = |point: [f32; 3]| {
         std::array::from_fn::<_, 3, _>(|i| (point[i] - frame.center[i]) / frame.radius)
     };
     let packed = match module {
-        lorax_rs::Module::Stem {
+        crate::foliage::Module::Stem {
             source_index,
             start,
             end,
@@ -310,7 +310,7 @@ fn pack_module(
                 metadata: [1, *source_index, 0, 0],
             }
         }
-        lorax_rs::Module::Canopy {
+        crate::foliage::Module::Canopy {
             source_index,
             source_ids,
             bounds,
@@ -356,7 +356,7 @@ fn pack_module(
 /// Conservative radius in the shared model frame, including protruding
 /// fitted branch and foliage proxies outside original source spheres.
 fn module_radius(
-    tier: &lorax_rs::ModuleTier,
+    tier: &crate::foliage::ModuleTier,
     frame: SourceFrame,
 ) -> std::result::Result<f32, FoliageError> {
     SourceFrame::new(tier.source_frame.center, tier.source_frame.radius)?;
@@ -403,7 +403,7 @@ fn module_radius(
 /// Rejects missing models, degenerate source frames, non-finite transformed
 /// extents, or module/index overflow.
 pub fn compile_modules(
-    variants: &[(u64, lorax_rs::ModuleTier)],
+    variants: &[(u64, crate::foliage::ModuleTier)],
     shared_frame: SourceFrame,
 ) -> std::result::Result<CompiledModuleBank, FoliageError> {
     let frame = SourceFrame::new(shared_frame.center, shared_frame.radius)?;
@@ -460,16 +460,19 @@ pub fn compile_modules(
 #[cfg(test)]
 mod module_tests {
     use super::*;
-    use lorax_rs::Species;
+    use crate::foliage::Species;
 
     #[test]
     fn heterogeneous_species_share_explicit_frame_and_padded_gpu_stride()
     -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let broadleaf = lorax_rs::Broadleaf::default();
+        let broadleaf = crate::foliage::Broadleaf::default();
         let frame = SourceFrame::new([0.0, 8.0, 0.0], 22.0)?;
         let variants = [
             (broadleaf.generate(0xdead_beef_u64)?, 0xdead_beef_u64),
-            (lorax_rs::WhorledConifer::default().generate(2)?, 2_u64),
+            (
+                crate::foliage::WhorledConifer::default().generate(2)?,
+                2_u64,
+            ),
             (broadleaf.generate(99999_u64)?, 99999_u64),
         ]
         .into_iter()

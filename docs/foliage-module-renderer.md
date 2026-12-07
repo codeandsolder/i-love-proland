@@ -1,6 +1,6 @@
 # Source-preserving procedural foliage modules
 
-Proland now accepts immutable [Lorax](https://github.com/codeandsolder/lorax-rs)
+Proland now accepts immutable [procedural foliage](foliage/README.md)
 branch and canopy module tiers as GPU-resident visual geometry, sharing the
 existing tree family compactor, indirect draws, source wind and angular
 impostor handoff. The modules are an additional *geometry source*, not a new

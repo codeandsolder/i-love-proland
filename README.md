@@ -272,9 +272,9 @@ MIT OR Apache-2.0 for the new Rust implementation. Proland is an independent
 INRIA project; its official code and data have their own licensing and are
 not bundled here.
 
-### Procedural foliage (lorax-rs)
+### Procedural foliage
 
-The independent [lorax-rs](https://github.com/codeandsolder/lorax-rs)
+The built-in [foliage module](docs/foliage/README.md)
 library creates deterministic stem and foliage hierarchies, then approximates
 them using projected-size LOD. Source bounds and seeds remain unchanged as the
 view moves; generation is independent of the scatter/cell system. The

@@ -267,8 +267,8 @@ impl CompiledModuleBank {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::foliage::{Plant, ScreenLod, SourceFrame, Species};
     use crate::procedural::compile_modules;
-    use lorax_rs::{Plant, ScreenLod, SourceFrame, Species};
 
     #[test]
     fn module_angular_atlas_depends_on_seed_and_matches_dense_catalog() -> Result<()> {
