@@ -34,6 +34,9 @@ fn pixel_count(side: u16) -> io::Result<usize> {
 
 #[expect(
     clippy::cast_possible_truncation,
+    reason = "finite residual is rounded and clamped to a bounded RGB8 code"
+)]
+#[expect(
     clippy::cast_sign_loss,
     reason = "finite residual is rounded and clamped to a bounded RGB8 code"
 )]
