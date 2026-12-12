@@ -14,13 +14,13 @@ permissions:
 
 jobs:
   source-quality:
-    uses: codeandsolder/ci-workflows/.github/workflows/source-quality.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/source-quality.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
 
   merge-gate:
     name: Proland source merge gate
     needs: [source-quality]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
